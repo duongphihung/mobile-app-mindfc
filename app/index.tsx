@@ -5,9 +5,10 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Button, StyleSheet, Text, TextInput, View } from 'react-native';
 
 const WEB_URL_STORAGE_KEY = '@mobile-webview/url';
+const DEFAULT_WEB_URL = 'http://14.225.168.113/';
 
 export default function HomeScreen() {
-  const [url, setUrl] = useState('http://14.225.168.113/');
+  const [url, setUrl] = useState(DEFAULT_WEB_URL);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
@@ -16,15 +17,15 @@ export default function HomeScreen() {
       try {
         const savedUrl = await AsyncStorage.getItem(WEB_URL_STORAGE_KEY);
 
-        if (savedUrl) {
-          router.replace({
-            pathname: '/webview',
-            params: { url: savedUrl },
-          });
-          return;
-        }
+        router.replace({
+          pathname: '/webview',
+          params: { url: savedUrl ?? DEFAULT_WEB_URL },
+        });
       } catch {
-        // Nếu không đọc được bộ nhớ, vẫn cho người dùng nhập địa chỉ thủ công.
+        router.replace({
+          pathname: '/webview',
+          params: { url: DEFAULT_WEB_URL },
+        });
       } finally {
         setIsLoading(false);
       }
