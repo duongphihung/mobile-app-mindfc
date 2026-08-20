@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Kiểm tra có đang chạy trên web không
@@ -38,6 +39,7 @@ const disableZoomScript = `
 export default function WebViewScreen() {
     const { url } = useLocalSearchParams<{ url: string }>();
     const webUrl = url || 'http://14.225.168.113';
+    const [isLoading, setIsLoading] = useState(true);
 
     if (isWeb) {
         // Dùng iframe cho web platform
@@ -47,7 +49,9 @@ export default function WebViewScreen() {
                     src={webUrl}
                     style={{ width: '100%', height: '100%', border: 'none' }}
                     title="Web App"
+                    onLoad={() => setIsLoading(false)}
                 />
+                {isLoading && <LoadingOverlay />}
             </SafeAreaView>
         );
     }
@@ -66,8 +70,27 @@ export default function WebViewScreen() {
                 injectedJavaScriptBeforeContentLoaded={disableZoomScript}
                 allowsBackForwardNavigationGestures={true}
                 originWhitelist={['*']}
+                onLoadStart={() => setIsLoading(true)}
+                onLoadEnd={() => setIsLoading(false)}
             />
+            {isLoading && <LoadingOverlay />}
         </SafeAreaView>
+    );
+}
+
+function LoadingOverlay() {
+    return (
+        <View pointerEvents="none" style={styles.loadingOverlay}>
+            <View style={styles.loadingCard}>
+                <View style={styles.spinnerContainer}>
+                    <ActivityIndicator size="large" color="#2563eb" />
+                </View>
+                <Text style={styles.loadingTitle}>Đang tải trang</Text>
+                <Text style={styles.loadingDescription}>
+                    Vui lòng chờ trong giây lát...
+                </Text>
+            </View>
+        </View>
     );
 }
 
@@ -77,5 +100,42 @@ const styles = StyleSheet.create({
     },
     webview: {
         flex: 1,
+    },
+    loadingOverlay: {
+        ...StyleSheet.absoluteFillObject,
+        alignItems: 'center',
+        backgroundColor: '#f8fafc',
+        justifyContent: 'center',
+    },
+    loadingCard: {
+        alignItems: 'center',
+        backgroundColor: '#fff',
+        borderRadius: 24,
+        elevation: 4,
+        paddingHorizontal: 40,
+        paddingVertical: 32,
+        shadowColor: '#0f172a',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.12,
+        shadowRadius: 20,
+    },
+    spinnerContainer: {
+        alignItems: 'center',
+        backgroundColor: '#eff6ff',
+        borderRadius: 28,
+        height: 56,
+        justifyContent: 'center',
+        marginBottom: 18,
+        width: 56,
+    },
+    loadingTitle: {
+        color: '#0f172a',
+        fontSize: 18,
+        fontWeight: '700',
+        marginBottom: 6,
+    },
+    loadingDescription: {
+        color: '#64748b',
+        fontSize: 14,
     },
 });
